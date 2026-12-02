@@ -10,7 +10,7 @@ sidebar_position: 2
 
 ## DeepSeek老师实现
 
-```python
+```py title="extract_mcfunction.py"
 import os
 import argparse
 

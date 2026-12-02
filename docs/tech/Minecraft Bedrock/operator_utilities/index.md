@@ -23,17 +23,19 @@ sidebar_position: 0
 
 ## 实现
 
-配合[译名修正包](https://github.com/ff98sha/mclangcn)效果更佳。如果需要正常显示“管理员用品”名称这个物品组，需要修改`RP/texts/zh_CN.lang`，增加一条
+**配合[译名修正包](https://github.com/ff98sha/mclangcn)效果更佳。**
 
-```lang title="RP/texts/zh_CN.lang"
+如果需要正常显示“管理员用品”名称这个物品组，需要修改`RP/texts/zh_CN.lang`，增加一条
+
+```lang {1} title="RP/texts/zh_CN.lang"
 【修改为你的命名空间】:operator_utilities=管理员用品
 ```
 
 在`BP/item_catalog/crafting_item_catalog.json`中填入以下json。
 
-```json title="BP/item_catalog/crafting_item_catalog.json"
+```json {2,11} title="BP/item_catalog/crafting_item_catalog.json"
 {
-  "format_version": "1.21.60【修改为你的客户端版本】",
+  "format_version": "1.21.60【修改为你的客户端版本，最低为1.21.60】",
   "minecraft:crafting_items_catalog": {
     "categories": [
       {

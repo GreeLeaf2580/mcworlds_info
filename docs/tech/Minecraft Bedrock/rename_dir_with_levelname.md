@@ -24,7 +24,7 @@ sidebar_position: 1
 
 如果理解正确，下面这个脚本可以实现：
 
-```batch
+``` bat title="rename_folders.bat"
 @echo off
 chcp 65001 >nul
 setlocal enabledelayedexpansion

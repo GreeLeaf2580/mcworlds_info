@@ -3,6 +3,11 @@ slug: trigger
 title: 触发
 authors: greeleaf
 tags: [二字十部曲, 小游戏, 解谜]
+
+giscusRepo: "GreeLeaf2580/Trigger"
+giscusRepoId: "R_kgDOM08gaA"
+giscusCategory: "Announcements"
+giscusCategoryId: "DIC_kwDOM08gaM4DLOgu"
 ---
 [![触发封面](./image/gallery/world_icon.webp)](/blog/trigger)
 递进式创新解密的基岩版地图，完全支持多人合作游玩

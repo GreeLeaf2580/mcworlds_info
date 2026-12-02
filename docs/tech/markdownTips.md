@@ -11,6 +11,7 @@ toc_max_heading_level: 2
 ---
 
 ## 居中、右对齐
+
 在 Markdown 中，原生语法**并不直接支持**文本对齐（居中、右对齐），但可以通过嵌入 HTML 来实现。具体方法取决于你的 Markdown 渲染环境（比如 GitHub、VS Code、Typora 等）。
 
 ### 1. 使用 HTML 标签（最通用）
@@ -47,8 +48,8 @@ toc_max_heading_level: 2
 
 ```markdown
 | 左对齐 | 居中对齐 | 右对齐 |
-| :--- | :---: | ---: |
-| 内容 | 内容 | 内容 |
+| :----- | :------: | -----: |
+| 内容   |   内容   |   内容 |
 ```
 
 - `:---` 左对齐
@@ -61,7 +62,7 @@ toc_max_heading_level: 2
 
 ```html
 <div align="center">
-  <img src="https://img.shields.io/badge/example-brightgreen" alt="badge">
+  <img src="https://img.shields.io/badge/example-brightgreen" alt="badge" />
 </div>
 ```
 
@@ -88,7 +89,69 @@ toc_max_heading_level: 2
 
 在 Markdown 中，原生语法会**忽略段首的空格和制表符**，所以直接敲两个空格或一个 Tab 是无效的。要实现段首缩进两个字符，需要借助 HTML 或特殊字符。
 
-### 1. 使用 HTML 的 `text-indent`（最推荐）
+### 0. 使用 css（最推荐）
+
+在 Docusaurus 中为页面的首段文字增加缩进，主要分为针对**中文排版风格**（所有段落首行缩进）和**英文排版风格**（仅首段特殊处理）两种情况。
+
+由于 Docusaurus 底层使用的是 React 和 Markdown，最干净、最不易出错的方式是通过 **CSS 进行全局控制**，而不是在每个 Markdown 文件里手动敲空格。
+
+以下是几种常用的实现方案：
+
+#### 🎨 使用 `.markdown` 类名
+
+如果你希望文章里的**每一个段落**（`<p>` 标签）开头都空两格（2em），这是最符合中文阅读习惯的做法。
+
+在你的 `src/css/custom.css` 文件中添加以下代码：
+
+```css title="src/css/custom.css"
+/* 为文章内容区域的所有段落增加首行缩进 */
+.markdown p {
+  text-indent: 2em;
+}
+
+/* 如果你的博客列表页也想统一风格，可以加上这个 */
+.markdown > p {
+  text-indent: 2em;
+}
+```
+
+> **注意**：如果你使用了 `text-align: justify`（两端对齐），配合首行缩进效果会更好。
+
+要实现“仅为 docs 页面增加首段缩进，而不影响 blog 页面”，最干净、最推荐的做法是利用 Docusaurus 提供的**稳定主题类名**，在全局 CSS 中编写一条精准的作用域规则。
+
+#### 🎯 使用 `.theme-doc-markdown` 类名
+
+Docusaurus 为文档页面的 Markdown 内容区域提供了一个稳定的 CSS 类名：`theme-doc-markdown`。这个类名专门包裹文档正文，而博客文章使用的是另一套类名（如 `theme-blog-post-page` 等），因此不会互相干扰。
+
+你只需要在 `src/css/custom.css` 文件中添加一条 CSS 规则即可：
+
+```css
+/* 仅为文档页面的段落增加首行缩进 */
+.theme-doc-markdown p {
+  text-indent: 2em;
+}
+```
+
+**这条规则的工作原理**：
+
+- `.theme-doc-markdown` 是 Docusaurus 官方维护的稳定类名，专门用于定位文档内容容器。
+- `p` 选择器确保只作用于段落，不影响标题、列表、代码块等其他元素。
+- 因为博客页面不会使用 `.theme-doc-markdown` 这个类名，所以博客完全不受影响。
+
+#### 💡 备选方案（如果上述类名不生效）
+
+如果由于 Docusaurus 版本差异导致上述类名未包裹到正文，可以使用更宽泛但依然能区分 docs 和 blog 的选择器。根据 Docusaurus 的路由结构，文档页面在 `<body>` 或包裹层上通常会带有 `docs-doc-page` 相关的类名。
+
+```css
+/* 备选：针对文档页面包裹层内的段落 */
+.docs-wrapper p {
+  text-indent: 2em;
+}
+```
+
+不过，**优先使用 `.theme-doc-markdown p`**，因为它更精准，且是官方文档中明确列出的稳定类名，升级时更不容易失效。
+
+### 1. 使用 HTML 的 `text-indent`
 
 通过 `<p>` 标签加上内联样式，可以精确控制缩进：
 
@@ -103,9 +166,9 @@ toc_max_heading_level: 2
 
 ```html
 <style>
-p {
-  text-indent: 2em;
-}
+  p {
+    text-indent: 2em;
+  }
 </style>
 ```
 
@@ -124,7 +187,7 @@ p {
 ### 3. 使用 `&emsp;` 实体（HTML 实体）
 
 ```markdown
-&emsp;&emsp;这是需要缩进两个字符的段落。
+  这是需要缩进两个字符的段落。
 ```
 
 - `&emsp;` 是一个全角宽度的空格（em space），两个就是两个字符宽度。
@@ -133,7 +196,7 @@ p {
 ### 4. 使用 `&nbsp;`（不推荐）
 
 ```markdown
-&nbsp;&nbsp;&nbsp;&nbsp;这是缩进。
+    这是缩进。
 ```
 
 - `&nbsp;` 是不换行空格，但它是**半角宽度**，通常需要 4 个才约等于两个汉字宽度，而且不同字体下宽度不一致，不够精确。
@@ -147,12 +210,12 @@ p {
 
 ### 总结
 
-| 方法 | 精确度 | 兼容性 | 推荐场景 |
-| :--- | :---: | :---: | :--- |
-| `<p style="text-indent: 2em;">` | 高 | 较好 | 单段缩进，GitHub/Typora |
-| 全角空格 `　　` | 高 | 最好 | 兼容性优先，任何环境 |
-| `&emsp;&emsp;` | 高 | 较好 | 不想复制特殊字符时 |
-| `&nbsp;` × 4 | 低 | 好 | 不推荐 |
+| 方法                            | 精确度 | 兼容性 | 推荐场景                |
+| :------------------------------ | :----: | :----: | :---------------------- |
+| `<p style="text-indent: 2em;">` |   高   |  较好  | 单段缩进，GitHub/Typora |
+| 全角空格 `　　`                 |   高   |  最好  | 兼容性优先，任何环境    |
+| `&emsp;&emsp;`                  |   高   |  较好  | 不想复制特殊字符时      |
+| `&nbsp;` × 4                    |   低   |   好   | 不推荐                  |
 
 **日常使用推荐 `<p style="text-indent: 2em;">`**，如果发现渲染器过滤了 HTML，再退回**全角空格**。
 
@@ -189,14 +252,14 @@ npm install katex
 
 #### 2. 在 `docusaurus.config.js` 中配置
 
-```js title="docusaurus.config.js"
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
+```js
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 export default {
   presets: [
     [
-      '@docusaurus/preset-classic',
+      "@docusaurus/preset-classic",
       {
         docs: {
           remarkPlugins: [remarkMath],
@@ -212,10 +275,11 @@ export default {
   // 引入 KaTeX 的 CSS 样式
   stylesheets: [
     {
-      href: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css',
-      type: 'text/css',
-      integrity: 'sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV',
-      crossorigin: 'anonymous',
+      href: "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css",
+      type: "text/css",
+      integrity:
+        "sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV",
+      crossorigin: "anonymous",
     },
   ],
 };
@@ -229,6 +293,7 @@ export default {
 行内公式：$E = mc^2$
 
 块级公式：
+
 $$
 \int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
 $$
@@ -240,9 +305,9 @@ $$
 
 ### 💎 总结
 
-| 需求 | 推荐方法 | 说明 |
-| :--- | :--- | :--- |
-| **简单上下标**（化学式、平方等） | **HTML 标签 `<sup>` / `<sub>`** | 无需配置，即写即用 |
+| 需求                                   | 推荐方法                           | 说明                               |
+| :------------------------------------- | :--------------------------------- | :--------------------------------- |
+| **简单上下标**（化学式、平方等）       | **HTML 标签 `<sup>` / `<sub>`**    | 无需配置，即写即用                 |
 | **复杂数学公式**（积分、分数、矩阵等） | **`remark-math` + `rehype-katex`** | 需要安装配置，但功能强大、排版专业 |
 
 如果你只是偶尔需要写一两个上下标，用 HTML 标签就足够了。如果文档涉及较多数学内容，建议直接配置 KaTeX 插件，后续写作会方便很多。
@@ -253,9 +318,9 @@ $$
 
 :::note[提问：]
 项目的README.md中的这个按钮是如何实现的？是否有网站或开源项目保存这些按钮？如下uv的README.md。
-<a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/v/uv.svg" alt="Latest PyPI version" /></a>
-<a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/pyversions/uv.svg" alt="Supported Python versions" /></a>
-<a href="https://discord.gg/astral-sh"><img src="https://img.shields.io/badge/Discord-%235865F2.svg?logo=discord&logoColor=white" alt="Discord" /></a>
+<a href="https://pypi.python.org/pypi/uv"></a>
+<a href="https://pypi.python.org/pypi/uv"></a>
+<a href="https://discord.gg/astral-sh"></a>
 
 ```markdown
 <a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/v/uv.svg" alt="Latest PyPI version" /></a>
@@ -271,28 +336,28 @@ $$
 
 以你提供的`uv`项目的徽章为例，可以拆解成两种主要类型：
 
-1.  **动态信息徽章（展示版本、下载量等）**
-    *   **示例**：`<a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/v/uv.svg" alt="Latest PyPI version" /></a>`
-    *   **原理**：这种徽章的图片URL指向了shields.io的一个特定API端点（如 `/pypi/v/uv`）。当你的README被加载时，shields.io会**实时**去PyPI查询`uv`这个包的最新版本号，然后生成并返回一个显示该数字的徽章图片。
+1. **动态信息徽章（展示版本、下载量等）**
+   - **示例**：`<a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/v/uv.svg" alt="Latest PyPI version" /></a>`
+   - **原理**：这种徽章的图片URL指向了shields.io的一个特定API端点（如 `/pypi/v/uv`）。当你的README被加载时，shields.io会**实时**去PyPI查询`uv`这个包的最新版本号，然后生成并返回一个显示该数字的徽章图片。
 
-2.  **静态内容徽章（展示固定文字、Logo等）**
-    *   **示例**：`<a href="https://discord.gg/astral-sh"><img src="https://img.shields.io/badge/Discord-%235865F2.svg?logo=discord&logoColor=white" alt="Discord" /></a>`
-    *   **原理**：这类徽章的信息是直接编码在URL里的。
-        *   `badge/Discord-%235865F2.svg` 这部分指定了左侧文字是`Discord`，右侧文字是颜色代码`#5865F2`。
-        *   `?logo=discord&logoColor=white` 是查询参数，用来添加一个来自 [Simple Icons](https://simpleicons.org/) 库的Discord Logo，并把Logo颜色设为白色。
+2. **静态内容徽章（展示固定文字、Logo等）**
+   - **示例**：`<a href="https://discord.gg/astral-sh"><img src="https://img.shields.io/badge/Discord-%235865F2.svg?logo=discord&logoColor=white" alt="Discord" /></a>`
+   - **原理**：这类徽章的信息是直接编码在URL里的。
+     - `badge/Discord-%235865F2.svg` 这部分指定了左侧文字是`Discord`，右侧文字是颜色代码`#5865F2`。
+     - `?logo=discord&logoColor=white` 是查询参数，用来添加一个来自 [Simple Icons](https://simpleicons.org/) 库的Discord Logo，并把Logo颜色设为白色。
 
 ### 📚 资源与工具推荐
 
 确实有很多项目专门用来生成和管理这些徽章。
 
-*   **徽章“大本营”：**
-    *   **[shields.io](https://shields.io)**: 这是最重要的网站，你可以在它的官网上浏览所有可用的徽章样式，并通过交互式表单生成自己需要的URL。
-    *   **[Naereen/badges](https://github.com/Naereen/badges)**: 这是一个非常全面的GitHub仓库，收集了各种常见且可直接复制使用的徽章代码，是个不错的“菜谱”。
+- **徽章“大本营”：**
+  - **[shields.io](https://shields.io)**: 这是最重要的网站，你可以在它的官网上浏览所有可用的徽章样式，并通过交互式表单生成自己需要的URL。
+  - **[Naereen/badges](https://github.com/Naereen/badges)**: 这是一个非常全面的GitHub仓库，收集了各种常见且可直接复制使用的徽章代码，是个不错的“菜谱”。
 
-*   **辅助工具与项目：**
-    *   **BadgeGenerator**: 一个Python工具，可以通过配置文件批量生成徽章，适合需要维护大量徽章的项目。
-    *   **shieldbadger**: 一个Go包，可以将生成的徽章图片保存在本地，避免每次加载都依赖网络。
-    *   **pypi-chart-badge**: 一个专门用来生成PyPI包下载趋势图徽章的GitHub Action。
+- **辅助工具与项目：**
+  - **BadgeGenerator**: 一个Python工具，可以通过配置文件批量生成徽章，适合需要维护大量徽章的项目。
+  - **shieldbadger**: 一个Go包，可以将生成的徽章图片保存在本地，避免每次加载都依赖网络。
+  - **pypi-chart-badge**: 一个专门用来生成PyPI包下载趋势图徽章的GitHub Action。
 
 如果未来你想为项目添加更多个性化的徽章（比如展示技术栈），可以试试直接在 [shields.io](https://shields.io) 的网站上用静态徽章功能配合 `?logo=` 参数来生成，过程很直观。
 
@@ -303,7 +368,7 @@ $$
 :::note[提问：]
 有哪些类似以下的.md样式
 
-```markdown
+````markdown
 :::tip
 
 Use the power of React to create interactive blog posts.
@@ -314,13 +379,13 @@ Use the power of React to create interactive blog posts.
 
 除了 `tip`，Docusaurus 还内置了其他几种类型的告示，你可以根据内容的性质和重要程度来选用：
 
-| 类型 | 语法 | 适用场景 |
-| :--- | :--- | :--- |
-| **备注** | `:::note` | 用于提供一些补充说明或上下文信息，语气相对中性。 |
-| **信息** | `:::info` | 用于提供一些重要的事实或一般性信息。 |
-| **提示** | `:::tip` | 用于分享有用的技巧、最佳实践或快捷方法，就像你例子里的那样。 |
-| **警告** | `:::warning` | 用于提醒用户注意潜在的问题、风险或容易被忽略的细节。 |
-| **危险** | `:::danger` | 用于警示非常严重的后果，比如数据丢失或系统崩溃风险，语气最为强烈。 |
+| 类型     | 语法         | 适用场景                                                           |
+| :------- | :----------- | :----------------------------------------------------------------- |
+| **备注** | `:::note`    | 用于提供一些补充说明或上下文信息，语气相对中性。                   |
+| **信息** | `:::info`    | 用于提供一些重要的事实或一般性信息。                               |
+| **提示** | `:::tip`     | 用于分享有用的技巧、最佳实践或快捷方法，就像你例子里的那样。       |
+| **警告** | `:::warning` | 用于提醒用户注意潜在的问题、风险或容易被忽略的细节。               |
+| **危险** | `:::danger`  | 用于警示非常严重的后果，比如数据丢失或系统崩溃风险，语气最为强烈。 |
 
 ### ✍️ 如何编写和定制告示
 
@@ -333,6 +398,7 @@ Use the power of React to create interactive blog posts.
 
 :::
 ```
+````
 
 你也可以给告示加上自定义标题，让提示更清晰：
 

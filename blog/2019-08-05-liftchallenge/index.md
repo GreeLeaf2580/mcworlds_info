@@ -3,6 +3,11 @@ slug: liftchallenge
 title: 升空挑战
 authors: greeleaf
 tags: [“绿尘”药水游戏, 小游戏]
+
+giscusRepo: "GreeLeaf2580/LiftChallenge"
+giscusRepoId: "R_kgDOOWcLvw"
+giscusCategory: "Announcements"
+giscusCategoryId: "DIC_kwDOOWcLv84DLOgi"
 ---
 ![升空挑战](./image/gallery/升空挑战%20封面.jpg)
 
